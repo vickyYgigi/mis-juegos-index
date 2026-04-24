@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tu Historia 💫</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<button onclick="window.location.href='index.html'" class="menuBtn">
+🌈 Volver al menú
+</button>
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg, #89f7fe, #66a6ff, #fbc2eb);
+    text-align:center;
+    color:white;
+}
+
+h1{
+    text-shadow:2px 2px 5px #333;
+}
+
+#game{
+    margin-top:30px;
+}
+
+button{
+    display:block;
+    margin:10px auto;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#333;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#555;
+}
+
+#restart{
+    background:red;
+}
+</style>
+</head>
+
+<body>
+
+<h1>✨ Tu Historia: Decide tu camino 💖</h1>
+
+<div id="game"></div>
+<button id="restart">Reiniciar 🔴</button>
+
+<script>
+let stats = {empatia:0, seguridad:0, inteligencia:0, rebeldia:0};
+let current = 0;
+let story = [];
+
+// HISTORIAS
+
+const historias = {
+
+drama: [
+{text:"Escuchas un rumor sobre tu amiga 🤫",
+options:[
+{text:"Defenderla", stat:"empatia", next:1},
+{text:"Ignorar", stat:"inteligencia", next:2},
+{text:"Unirte al chisme", stat:"rebeldia", next:3}
+]},
+{text:"Te critican por defenderla 😬",
+options:[
+{text:"Seguir firme", stat:"seguridad", next:4},
+{text:"Arrepentirte", stat:"inteligencia", next:4}
+]},
+{text:"Descubres que el rumor es falso 😶",
+options:[
+{text:"Aclararlo", stat:"empatia", next:4},
+{text:"No meterte", stat:"seguridad", next:4}
+]},
+{text:"El chisme crece 😵",
+options:[
+{text:"Aceptar error", stat:"seguridad", next:4},
+{text:"Negarlo", stat:"rebeldia", next:4}
+]},
+{text:"Te invitan a hablar frente al grupo 🎤",
+options:[
+{text:"Hablar con honestidad", stat:"empatia", next:5},
+{text:"Decir lo mínimo", stat:"inteligencia", next:5}
+]},
+{text:"Tu amiga te evita 😢",
+options:[
+{text:"Hablar con ella", stat:"empatia", next:6},
+{text:"Darle espacio", stat:"inteligencia", next:6}
+]},
+{text:"Te piden elegir entre grupo o ella 👀",
+options:[
+{text:"Elegir amiga", stat:"empatia", next:7},
+{text:"Elegir grupo", stat:"rebeldia", next:7}
+]},
+{text:"Hay tensión en clase 😬",
+options:[
+{text:"Mediar", stat:"seguridad", next:8},
+{text:"Evitar conflicto", stat:"inteligencia", next:8}
+]},
+{text:"Se descubre la verdad final 😳",
+options:[
+{text:"Apoyar a todos", stat:"empatia", next:9},
+{text:"Mantener distancia", stat:"seguridad", next:9}
+]},
+{text:"Última decisión ✨",
+options:[
+{text:"Reconstruir relaciones", stat:"empatia", next:null},
+{text:"Seguir adelante sola", stat:"seguridad", next:null}
+]}
+],
+
+influencer: [
+{text:"Quieres crecer en redes 📱",
+options:[
+{text:"Ser auténtica", stat:"empatia", next:1},
+{text:"Seguir tendencias", stat:"inteligencia", next:2}
+]},
+{text:"Pierdes seguidores 😬",
+options:[
+{text:"Seguir igual", stat:"seguridad", next:3},
+{text:"Cambiar contenido", stat:"inteligencia", next:3}
+]},
+{text:"Te ofrecen comprar seguidores 👀",
+options:[
+{text:"Aceptar", stat:"rebeldia", next:3},
+{text:"Rechazar", stat:"seguridad", next:3}
+]},
+{text:"Recibes hate 😡",
+options:[
+{text:"Responder", stat:"rebeldia", next:4},
+{text:"Ignorar", stat:"inteligencia", next:4}
+]},
+{text:"Marca quiere colaboración 💄",
+options:[
+{text:"Aceptar aunque no te guste", stat:"rebeldia", next:5},
+{text:"Solo si te gusta", stat:"empatia", next:5}
+]},
+{text:"Te haces viral 🔥",
+options:[
+{text:"Aprovechar fama", stat:"seguridad", next:6},
+{text:"Mantener esencia", stat:"empatia", next:6}
+]},
+{text:"Te comparan con otra influencer 😶",
+options:[
+{text:"Competir", stat:"rebeldia", next:7},
+{text:"Ignorar", stat:"inteligencia", next:7}
+]},
+{text:"Te invitan a evento 🎉",
+options:[
+{text:"Ir por networking", stat:"inteligencia", next:8},
+{text:"Ir por diversión", stat:"seguridad", next:8}
+]},
+{text:"Te sientes cansada 😴",
+options:[
+{text:"Descansar", stat:"empatia", next:9},
+{text:"Seguir trabajando", stat:"seguridad", next:9}
+]},
+{text:"Última decisión ✨",
+options:[
+{text:"Equilibrio vida/redes", stat:"inteligencia", next:null},
+{text:"Todo por fama", stat:"rebeldia", next:null}
+]}
+],
+
+futuro: [
+{text:"Tienes examen importante 📚",
+options:[
+{text:"Estudiar", stat:"inteligencia", next:1},
+{text:"Procrastinar", stat:"rebeldia", next:1}
+]},
+{text:"Te invitan a salir antes del examen 🎉",
+options:[
+{text:"Ir", stat:"rebeldia", next:2},
+{text:"Quedarte", stat:"seguridad", next:2}
+]},
+{text:"Resultados llegan 😬",
+options:[
+{text:"Aceptar resultado", stat:"seguridad", next:3},
+{text:"Culpar a otros", stat:"rebeldia", next:3}
+]},
+{text:"Oportunidad de proyecto 👀",
+options:[
+{text:"Tomarla", stat:"seguridad", next:4},
+{text:"Dudar", stat:"inteligencia", next:4}
+]},
+{text:"Trabajas en equipo 🤝",
+options:[
+{text:"Colaborar", stat:"empatia", next:5},
+{text:"Hacer todo sola", stat:"seguridad", next:5}
+]},
+{text:"Error en proyecto 😵",
+options:[
+{text:"Aceptar error", stat:"seguridad", next:6},
+{text:"Ocultarlo", stat:"rebeldia", next:6}
+]},
+{text:"Nueva oportunidad ✨",
+options:[
+{text:"Intentar", stat:"seguridad", next:7},
+{text:"Evitar riesgo", stat:"inteligencia", next:7}
+]},
+{text:"Te comparan con otros 😶",
+options:[
+{text:"Motivarte", stat:"seguridad", next:8},
+{text:"Desanimarte", stat:"empatia", next:8}
+]},
+{text:"Decisión final de carrera 🎓",
+options:[
+{text:"Seguir pasión", stat:"empatia", next:9},
+{text:"Seguir dinero", stat:"inteligencia", next:9}
+]},
+{text:"Última decisión 💫",
+options:[
+{text:"Buscar equilibrio", stat:"inteligencia", next:null},
+{text:"Arriesgar todo", stat:"rebeldia", next:null}
+]}
+]
+
+};
+
+// SELECCIÓN INICIAL
+function elegirHistoria(){
+    Swal.fire({
+        title:"¿Qué historia quieres jugar? 💖",
+        showDenyButton:true,
+        showCancelButton:true,
+        confirmButtonText:"Drama escolar 🎭",
+        denyButtonText:"Influencer 💄",
+        cancelButtonText:"Tu futuro 🎓",
+        background:"#f0f8ff"
+    }).then(res=>{
+        if(res.isConfirmed) story = historias.drama;
+        else if(res.isDenied) story = historias.influencer;
+        else story = historias.futuro;
+
+        showScene();
+    });
+}
+
+// MOSTRAR ESCENA
+function showScene(){
+    let game = document.getElementById("game");
+    game.innerHTML="";
+
+    let scene = story[current];
+
+    let q=document.createElement("h2");
+    q.textContent=scene.text;
+    game.appendChild(q);
+
+    scene.options.forEach(opt=>{
+        let btn=document.createElement("button");
+        btn.textContent=opt.text;
+
+        btn.onclick=()=>{
+            stats[opt.stat]++;
+
+            Swal.fire({
+                title:"✨ Decisión tomada",
+                text:`+1 ${opt.stat}`,
+                background:"#f0f8ff"
+            });
+
+            if(opt.next!==null){
+                current=opt.next;
+                setTimeout(showScene,500);
+            }else{
+                endGame();
+            }
+
+            save();
+        };
+
+        game.appendChild(btn);
+    });
+}
+
+// FINAL
+function endGame(){
+    let max = Object.keys(stats).reduce((a,b)=>stats[a]>stats[b]?a:b);
+
+    let msg={
+        empatia:"💖 Tomas decisiones pensando en los demás",
+        seguridad:"😎 Eres firme y decidida",
+        inteligencia:"🧠 Analizas todo antes de actuar",
+        rebeldia:"🔥 Sigues tu propio camino"
+    };
+
+    Swal.fire({
+        title:"🌟 Tu resultado",
+        text:msg[max],
+        background:"#f0f8ff"
+    });
+}
+
+// STORAGE
+function save(){
+    localStorage.setItem("historiaGame", JSON.stringify({stats,current,story}));
+}
+
+function load(){
+    let data=JSON.parse(localStorage.getItem("historiaGame"));
+    if(data){
+        stats=data.stats;
+        current=data.current;
+        story=data.story;
+    }
+}
+
+// RESET
+document.getElementById("restart").onclick=()=>{
+    localStorage.clear();
+    location.reload();
+};
+
+load();
+elegirHistoria();
+</script>
+
+</body>
+</html>

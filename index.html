@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🌈 Mis Juegos Interactivos</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    background: linear-gradient(to top, #89f7fe, #66a6ff, #fbc2eb);
+    text-align:center;
+}
+
+/* título */
+h1{
+    margin-top:30px;
+    color:white;
+    font-size:3em;
+    text-shadow:2px 2px 6px #333;
+}
+
+/* NOMBRES (ULTRA VISIBLES) */
+.names{
+    margin:15px auto;
+    font-size:22px;
+    font-weight:bold;
+    color:#ff4d6d;
+    background:white;
+    display:inline-block;
+    padding:10px 25px;
+    border-radius:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* contenedor */
+.container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:70vh;
+}
+
+/* arcoiris */
+.rainbow{
+    display:flex;
+    flex-direction:column;
+    width:80%;
+    max-width:700px;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* franjas */
+.stripe{
+    padding:22px;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+    color:white;
+}
+
+/* hover */
+.stripe:hover{
+    transform:scale(1.05);
+    filter:brightness(1.2);
+}
+
+/* colores */
+.red{background:#ff4d6d;}
+.orange{background:#ff914d;}
+.yellow{background:#ffd93d; color:#333;}
+.green{background:#00c897;}
+.blue{background:#3a86ff;}
+.purple{background:#9d4edd;}
+
+/* nubes */
+.cloud{
+    position:absolute;
+    background:white;
+    border-radius:50%;
+    opacity:0.8;
+}
+
+.cloud1{width:120px;height:70px;top:80px;left:80px;}
+.cloud2{width:160px;height:90px;top:150px;right:100px;}
+
+</style>
+</head>
+
+<body>
+
+<h1>🌈 Mis Juegos Interactivos</h1>
+
+<div class="names">
+💖 VICTORIA VERDUGO | VALERIA SOTO 💖
+</div>
+
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+
+<div class="container">
+<div class="rainbow">
+
+<div class="stripe red" onclick="go('sopadeletras1.html')">
+💖 Sopa de Letras
+</div>
+
+<div class="stripe orange" onclick="go('crucigrama2.html')">
+🧩 Crucigrama
+</div>
+
+<div class="stripe yellow" onclick="go('tomadedesiciones2.html')">
+💫 Toma de Decisiones
+</div>
+
+<div class="stripe green" onclick="go('memorama2.html')">
+💄 Memorama
+</div>
+
+<div class="stripe blue" onclick="go('ahorcado2.html')">
+💖 Ahorcado
+</div>
+
+<div class="stripe purple" onclick="go('elgato1.html')">
+🐱 Juego del Gato
+</div>
+
+</div>
+</div>
+
+<script>
+function go(page){
+    window.location.href = page;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ahorcado de Temas 💖</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<button onclick="window.location.href='index.html'" class="menuBtn">
+🌈 Volver al menú
+</button>
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg, #c3f0ca, #a1c4fd, #fbc2eb);
+    text-align:center;
+    color:#333;
+}
+
+h1{
+    color:white;
+    text-shadow:2px 2px 5px #444;
+}
+
+#word{
+    font-size:30px;
+    letter-spacing:10px;
+    margin:20px;
+}
+
+#letters button{
+    margin:5px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#6c63ff;
+    color:white;
+    cursor:pointer;
+}
+
+#letters button:disabled{
+    background:#ccc;
+}
+
+#hangman{
+    font-size:40px;
+    margin:20px;
+}
+
+#restart{
+    background:red;
+    color:white;
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💖 Ahorcado de Temas ✨</h1>
+
+<div id="hangman"></div>
+<div id="word"></div>
+<div id="letters"></div>
+
+<button id="restart">Reiniciar 🔴</button>
+
+<script>
+
+// 🎯 TEMAS
+const themes = {
+    escolar:["LIBRO","LAPIZ","MOCHILA","BORRADOR","CUADERNO"],
+    higiene:["JABON","SHAMPOO","CEPILLO","PASTA","TOALLA"],
+    animales:["PERRO","GATO","ELEFANTE","LEON","CONEJO"],
+    colores:["ROJO","AZUL","VERDE","AMARILLO","MORADO"]
+};
+
+let selectedWord="";
+let guessed=[];
+let mistakes=0;
+let maxMistakes=6;
+
+// 😵 dibujo simple
+const hangmanDraw=["😃","😟","😰","😨","😵","💀"];
+
+// 🍪 cookies
+function setCookie(n,v){
+    document.cookie=n+"="+v;
+}
+function getCookie(n){
+    let m=document.cookie.match(new RegExp('(^| )'+n+'=([^;]+)'));
+    return m?m[2]:null;
+}
+
+// 🎯 elegir tema
+function chooseTheme(){
+    Swal.fire({
+        title:"Elige un tema 💖",
+        input:"select",
+        inputOptions:{
+            escolar:"📚 Material escolar",
+            higiene:"🧼 Higiene",
+            animales:"🐶 Animales",
+            colores:"🎨 Colores"
+        },
+        background:"#f0fff4"
+    }).then(res=>{
+        let theme=res.value||"escolar";
+        startGame(theme);
+    });
+}
+
+// 👤 nombre jugador
+function askName(theme){
+    let name=getCookie("player");
+
+    if(!name){
+        Swal.fire({
+            title:"¿Tu nombre? 💖",
+            input:"text"
+        }).then(r=>{
+            name=r.value||"Jugador";
+            setCookie("player",name);
+            startGame(theme);
+        });
+    }else{
+        startGame(theme);
+    }
+}
+
+// 🎮 inicio
+function startGame(theme){
+    let list=themes[theme];
+    selectedWord=list[Math.floor(Math.random()*list.length)];
+
+    guessed=[];
+    mistakes=0;
+
+    Swal.fire({
+        title:"✨ ¡Comienza el juego!",
+        text:"Adivina la palabra del tema",
+        background:"#f0fff4"
+    });
+
+    save();
+    draw();
+    drawLetters();
+}
+
+// 🔤 palabra
+function draw(){
+    document.getElementById("word").textContent=
+        selectedWord.split("").map(l=>guessed.includes(l)?l:"_").join(" ");
+
+    document.getElementById("hangman").textContent=
+        hangmanDraw[mistakes];
+}
+
+// ⌨️ letras
+function drawLetters(){
+    let cont=document.getElementById("letters");
+    cont.innerHTML="";
+
+    "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("").forEach(l=>{
+        let b=document.createElement("button");
+        b.textContent=l;
+
+        b.onclick=()=>{
+            b.disabled=true;
+            guess(l);
+        };
+
+        cont.appendChild(b);
+    });
+}
+
+// 🎯 adivinar
+function guess(l){
+    if(selectedWord.includes(l)){
+        guessed.push(l);
+
+        Swal.fire({
+            title:"💖 ¡Bien!",
+            text:`La letra ${l} está`,
+            timer:700,
+            showConfirmButton:false,
+            background:"#f0fff4"
+        });
+    }else{
+        mistakes++;
+
+        Swal.fire({
+            title:"😢 Fallaste",
+            text:`La letra ${l} no está`,
+            timer:700,
+            showConfirmButton:false,
+            background:"#f0fff4"
+        });
+    }
+
+    save();
+    draw();
+    check();
+}
+
+// 🏁 check
+function check(){
+    if(selectedWord.split("").every(l=>guessed.includes(l))){
+        Swal.fire({
+            title:"🌟 ¡Ganaste!",
+            text:`Palabra: ${selectedWord}`,
+            background:"#f0fff4"
+        });
+    }
+
+    if(mistakes>=maxMistakes){
+        Swal.fire({
+            title:"💀 Perdiste",
+            text:`Era: ${selectedWord}`,
+            background:"#f0fff4"
+        });
+    }
+}
+
+// 💾 sessionStorage
+function save(){
+    sessionStorage.setItem("ahorcado",JSON.stringify({
+        selectedWord,guessed,mistakes
+    }));
+}
+
+// 🔄 load
+function load(){
+    let d=JSON.parse(sessionStorage.getItem("ahorcado"));
+    if(d){
+        selectedWord=d.selectedWord;
+        guessed=d.guessed;
+        mistakes=d.mistakes;
+    }
+}
+
+// 🔴 restart
+document.getElementById("restart").onclick=()=>{
+    sessionStorage.clear();
+    location.reload();
+};
+
+// 🚀 inicio
+load();
+chooseTheme();
+
+</script>
+
+</body>
+</html>

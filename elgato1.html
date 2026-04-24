@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego del Gato PRO 🐱</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<button onclick="window.location.href='index.html'" class="menuBtn">
+🌈 Volver al menú
+</button>
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a18cd1);
+    text-align:center;
+    color:white;
+}
+
+h1{
+    font-size:2.5em;
+    text-shadow:2px 2px 6px black;
+}
+
+#turn{
+    margin-top:10px;
+    font-size:20px;
+}
+
+#board{
+    display:grid;
+    grid-template-columns: repeat(3, 110px);
+    gap:12px;
+    justify-content:center;
+    margin-top:30px;
+}
+
+.cell{
+    width:110px;
+    height:110px;
+    background:white;
+    border-radius:20px;
+    font-size:45px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.cell:hover{
+    transform:scale(1.05);
+}
+
+.x{ color:#ff4d6d; }
+.o{ color:#3a86ff; }
+
+.win{
+    background:#90ee90 !important;
+}
+
+.buttons{
+    margin-top:20px;
+}
+
+button{
+    padding:10px 20px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+#restart{ background:red; color:white; }
+#mode{ background:purple; color:white; }
+</style>
+</head>
+
+<body>
+
+<h1>🐱 Juego del Gato PRO ❌⭕</h1>
+<div id="turn"></div>
+
+<div id="board"></div>
+
+<div class="buttons">
+<button id="restart">Reiniciar 🔴</button>
+<button id="mode">Cambiar modo 🔄</button>
+</div>
+
+<script>
+let board = ["","","","","","","","",""];
+let current = "X";
+let gameOver = false;
+
+let mode = "1p";
+let players = {X:"Jugador 1", O:"Jugador 2"};
+
+// 🔹 LOCAL STORAGE
+function saveSettings(){
+    localStorage.setItem("gatoConfig", JSON.stringify({mode, players}));
+}
+
+function loadSettings(){
+    let data = JSON.parse(localStorage.getItem("gatoConfig"));
+    if(data){
+        mode = data.mode;
+        players = data.players;
+    }
+}
+
+// 🔹 CONFIGURACIÓN INICIAL
+function setupGame(){
+    Swal.fire({
+        title:"🎮 Modo de juego",
+        showDenyButton:true,
+        confirmButtonText:"1 Jugador 🤖",
+        denyButtonText:"2 Jugadores 👥"
+    }).then(res=>{
+        if(res.isConfirmed){
+            mode="1p";
+            askName1();
+        } else {
+            mode="2p";
+            askName2();
+        }
+    });
+}
+
+function askName1(){
+    Swal.fire({
+        title:"Tu nombre 💖",
+        input:"text"
+    }).then(res=>{
+        players.X = res.value || "Tú";
+        players.O = "PC 🤖";
+        saveSettings();
+        startGame();
+    });
+}
+
+function askName2(){
+    Swal.fire({
+        title:"Jugador 1 (X)",
+        input:"text"
+    }).then(p1=>{
+        players.X = p1.value || "Jugador 1";
+
+        Swal.fire({
+            title:"Jugador 2 (O)",
+            input:"text"
+        }).then(p2=>{
+            players.O = p2.value || "Jugador 2";
+            saveSettings();
+            startGame();
+        });
+    });
+}
+
+// 🔹 INICIO
+function startGame(){
+    board = ["","","","","","","","",""];
+    current = "X";
+    gameOver = false;
+    drawBoard();
+}
+
+// 🔹 DIBUJAR
+function drawBoard(){
+    const b = document.getElementById("board");
+    b.innerHTML="";
+
+    board.forEach((val,i)=>{
+        let cell = document.createElement("div");
+        cell.classList.add("cell");
+
+        if(val==="X") cell.classList.add("x");
+        if(val==="O") cell.classList.add("o");
+
+        cell.textContent = val;
+        cell.onclick = ()=>play(i);
+
+        b.appendChild(cell);
+    });
+
+    document.getElementById("turn").textContent =
+        "Turno: " + players[current];
+}
+
+// 🔹 JUGAR
+function play(i){
+    if(board[i]!=="" || gameOver) return;
+
+    board[i]=current;
+
+    let win = checkWin();
+
+    if(win){
+        gameOver=true;
+        highlight(win);
+
+        Swal.fire({
+            title:"🎉 Ganador",
+            text:players[current],
+            background:"#ffe4f2"
+        });
+        return;
+    }
+
+    if(board.every(c=>c!=="")){
+        gameOver=true;
+
+        Swal.fire({
+            title:"😲 Empate",
+            background:"#ffe4f2"
+        });
+        return;
+    }
+
+    current = current==="X"?"O":"X";
+    drawBoard();
+
+    if(mode==="1p" && current==="O" && !gameOver){
+        setTimeout(pcMove,500);
+    }
+}
+
+// 🔹 IA SIMPLE
+function pcMove(){
+    let empty = board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+    let move = empty[Math.floor(Math.random()*empty.length)];
+    play(move);
+}
+
+// 🔹 GANAR
+function checkWin(){
+    const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    for(let w of wins){
+        let [a,b,c]=w;
+        if(board[a] && board[a]===board[b] && board[b]===board[c]){
+            return w;
+        }
+    }
+    return null;
+}
+
+function highlight(combo){
+    const cells = document.querySelectorAll(".cell");
+    combo.forEach(i=>cells[i].classList.add("win"));
+}
+
+// 🔹 BOTONES
+document.getElementById("restart").onclick=startGame;
+
+document.getElementById("mode").onclick=()=>{
+    localStorage.removeItem("gatoConfig");
+    setupGame();
+};
+
+// 🔹 INIT
+loadSettings();
+
+if(!localStorage.getItem("gatoConfig")){
+    setupGame();
+}else{
+    startGame();
+}
+</script>
+
+</body>
+</html>

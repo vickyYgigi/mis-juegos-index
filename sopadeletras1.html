@@ -1,0 +1,276 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sopa de Valores 💖</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<button onclick="window.location.href='index.html'" class="menuBtn">
+🌈 Volver al menú
+</button>
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(to right, #a18cd1, #fbc2eb);
+    text-align:center;
+}
+
+h1{
+    color:white;
+    font-size:2.8em;
+    text-shadow:2px 2px 5px purple;
+}
+
+#grid{
+    display:grid;
+    grid-template-columns: repeat(12, 35px);
+    gap:5px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.cell{
+    width:35px;
+    height:35px;
+    background:white;
+    border-radius:5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    cursor:pointer;
+    user-select:none;
+}
+
+.selected{
+    background:#ffd6ec;
+}
+
+.found{
+    color:white;
+}
+
+#words{
+    margin-top:20px;
+    color:white;
+    font-size:18px;
+}
+
+.foundWord{
+    text-decoration: line-through;
+    opacity:0.6;
+}
+
+#restart{
+    margin-top:20px;
+    padding:10px 20px;
+    background:red;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌈 Sopa de Valores 💖</h1>
+
+<div id="grid"></div>
+
+<div id="words"></div>
+
+<button id="restart">Reiniciar 🔴</button>
+
+<script>
+const words = ["RESPETO","EMPATIA","AMOR","HONESTIDAD","AMISTAD"];
+const gridSize = 12;
+
+let grid = [];
+let selected = [];
+let foundWords = [];
+
+const colors = ["#ff4fa3","#7b5cff","#00c9a7","#ff9671","#ffc75f"];
+
+function createGrid(){
+    grid = Array(gridSize).fill("").map(()=>Array(gridSize).fill(""));
+
+    words.forEach(word=>{
+        placeWord(word);
+    });
+
+    // rellenar espacios vacíos
+    for(let i=0;i<gridSize;i++){
+        for(let j=0;j<gridSize;j++){
+            if(grid[i][j] === ""){
+                grid[i][j] = String.fromCharCode(65 + Math.floor(Math.random()*26));
+            }
+        }
+    }
+}
+
+function placeWord(word){
+    let placed=false;
+
+    while(!placed){
+        let dir = Math.random() > 0.5 ? "H" : "V";
+        let row = Math.floor(Math.random()*gridSize);
+        let col = Math.floor(Math.random()*gridSize);
+
+        if(dir==="H" && col + word.length < gridSize){
+            let fits = true;
+            for(let i=0;i<word.length;i++){
+                if(grid[row][col+i] !== "") fits=false;
+            }
+            if(fits){
+                for(let i=0;i<word.length;i++){
+                    grid[row][col+i]=word[i];
+                }
+                placed=true;
+            }
+        }
+
+        if(dir==="V" && row + word.length < gridSize){
+            let fits = true;
+            for(let i=0;i<word.length;i++){
+                if(grid[row+i][col] !== "") fits=false;
+            }
+            if(fits){
+                for(let i=0;i<word.length;i++){
+                    grid[row+i][col]=word[i];
+                }
+                placed=true;
+            }
+        }
+    }
+}
+
+function drawGrid(){
+    const gridEl = document.getElementById("grid");
+    gridEl.innerHTML="";
+
+    grid.forEach((row,i)=>{
+        row.forEach((letter,j)=>{
+            const cell=document.createElement("div");
+            cell.classList.add("cell");
+            cell.textContent=letter;
+
+            cell.onmousedown = ()=>startSelect(cell,i,j);
+            cell.onmouseover = ()=>moveSelect(cell,i,j);
+
+            gridEl.appendChild(cell);
+        });
+    });
+}
+
+let isSelecting=false;
+
+function startSelect(cell,i,j){
+    isSelecting=true;
+    selected=[];
+    clearSelection();
+    selectCell(cell,i,j);
+}
+
+function moveSelect(cell,i,j){
+    if(isSelecting){
+        selectCell(cell,i,j);
+    }
+}
+
+document.onmouseup=()=>{
+    if(isSelecting){
+        checkWord();
+        isSelecting=false;
+    }
+}
+
+function selectCell(cell,i,j){
+    cell.classList.add("selected");
+    selected.push({letter:grid[i][j], cell});
+}
+
+function clearSelection(){
+    document.querySelectorAll(".selected").forEach(c=>c.classList.remove("selected"));
+}
+
+function checkWord(){
+    let word = selected.map(x=>x.letter).join("");
+
+    let reversed = word.split("").reverse().join("");
+
+    if(words.includes(word) && !foundWords.includes(word)){
+        markWord(word);
+    } else if(words.includes(reversed) && !foundWords.includes(reversed)){
+        markWord(reversed);
+    } else {
+        clearSelection();
+    }
+}
+
+function markWord(word){
+    let color = colors[foundWords.length % colors.length];
+
+    selected.forEach(x=>{
+        x.cell.style.background=color;
+        x.cell.classList.add("found");
+    });
+
+    foundWords.push(word);
+
+    document.getElementById(word).classList.add("foundWord");
+
+    Swal.fire({
+        title:"💖 ¡Felicidades!",
+        text:`Encontraste: ${word}`,
+        background:"#ffe4f2"
+    });
+
+    saveGame();
+
+    if(foundWords.length === words.length){
+        Swal.fire({
+            title:"🌟 ¡Completaste todo!",
+            text:"Eres increíble 💖",
+            background:"#ffe4f2"
+        });
+    }
+}
+
+function drawWords(){
+    const el = document.getElementById("words");
+    el.innerHTML="<h3>Palabras:</h3>";
+
+    words.forEach(w=>{
+        el.innerHTML += `<div id="${w}">${w}</div>`;
+    });
+}
+
+// LOCAL STORAGE
+function saveGame(){
+    localStorage.setItem("sopa", JSON.stringify(foundWords));
+}
+
+function loadGame(){
+    let saved = JSON.parse(localStorage.getItem("sopa"));
+    if(saved){
+        foundWords = saved;
+    }
+}
+
+// REINICIAR
+document.getElementById("restart").onclick=()=>{
+    localStorage.removeItem("sopa");
+    location.reload();
+}
+
+// INIT
+loadGame();
+createGrid();
+drawGrid();
+drawWords();
+
+</script>
+
+</body>
+</html>

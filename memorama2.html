@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Memorama de las Girls 💄</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<button onclick="window.location.href='index.html'" class="menuBtn">
+🌈 Volver al menú
+</button>
+<style>
+    
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #ff9ecb, #ffc1e3);
+    text-align: center;
+}
+
+h1 {
+    color: white;
+    font-size: 3em;
+    text-shadow: 2px 2px 5px #ff4fa3;
+}
+
+#gameBoard {
+    display: grid;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.card {
+    width: 90px;
+    height: 90px;
+    background: #ff4fa3;
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: transparent;
+    transition: 0.3s;
+}
+
+.card.flipped {
+    background: white;
+    color: black;
+    transform: rotateY(180deg);
+}
+
+#restartBtn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#scoreBoard {
+    margin-top: 15px;
+    font-size: 20px;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💄 Memorama de las Girls 💖</h1>
+
+<div id="scoreBoard"></div>
+<div id="gameBoard"></div>
+
+<button id="restartBtn">Reiniciar 🔴</button>
+
+<script>
+// iconos base
+const allIcons = ['💄','💋','🧴','🪞','💅','👁️','🎀','🧼','👛','✨','🧷','🪄'];
+
+let cards = [];
+let flippedCards = [];
+let matchedPairs = 0;
+
+let playerTurn = 1;
+let scores = {1: 0, 2: 0};
+let mode = 1;
+let level = "facil";
+
+let playerNames = {1:"Jugador 1", 2:"Jugador 2"};
+
+// CONFIGURACIÓN DE NIVELES
+const levels = {
+    facil: {pairs: 8, cols: 4},
+    medio: {pairs: 10, cols: 5},
+    dificil: {pairs: 18, cols: 6}
+};
+
+// MODALES INICIALES
+function setupGame(){
+
+    Swal.fire({
+        title: 'Selecciona nivel 💖',
+        input: 'select',
+        inputOptions: {
+            facil: 'Fácil',
+            medio: 'Medio',
+            dificil: 'Difícil'
+        },
+        inputPlaceholder: 'Nivel',
+        background: '#ffe4f2'
+    }).then(levelRes => {
+
+        level = levelRes.value || "facil";
+
+        Swal.fire({
+            title: 'Modo de juego 🎮',
+            showDenyButton: true,
+            confirmButtonText: '1 Jugador',
+            denyButtonText: '2 Jugadores',
+            background: '#ffe4f2'
+        }).then(modeRes => {
+
+            if(modeRes.isConfirmed){
+                mode = 1;
+                startGame();
+            } else {
+                mode = 2;
+
+                Swal.fire({
+                    title: 'Nombre Jugador 1',
+                    input: 'text',
+                    inputPlaceholder: 'Ej: Ana'
+                }).then(p1 => {
+
+                    playerNames[1] = p1.value || "Jugador 1";
+
+                    Swal.fire({
+                        title: 'Nombre Jugador 2',
+                        input: 'text',
+                        inputPlaceholder: 'Ej: Sofi'
+                    }).then(p2 => {
+
+                        playerNames[2] = p2.value || "Jugador 2";
+                        startGame();
+                    });
+
+                });
+            }
+        });
+    });
+}
+
+// MEZCLAR
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+// INICIAR JUEGO
+function startGame(){
+
+    let config = levels[level];
+    let selectedIcons = allIcons.slice(0, config.pairs);
+
+    cards = shuffle([...selectedIcons, ...selectedIcons]);
+
+    const board = document.getElementById("gameBoard");
+    board.innerHTML = "";
+    board.style.gridTemplateColumns = `repeat(${config.cols}, 90px)`;
+
+    flippedCards = [];
+    matchedPairs = 0;
+    scores = {1:0,2:0};
+    playerTurn = 1;
+
+    cards.forEach(icon => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.icon = icon;
+
+        card.onclick = () => flipCard(card);
+
+        board.appendChild(card);
+    });
+
+    updateScore();
+}
+
+// VOLTEAR CARTA
+function flipCard(card){
+    if(flippedCards.length < 2 && !card.classList.contains("flipped")){
+        card.classList.add("flipped");
+        card.textContent = card.dataset.icon;
+        flippedCards.push(card);
+
+        if(flippedCards.length === 2){
+            setTimeout(checkMatch, 700);
+        }
+    }
+}
+
+// VERIFICAR
+function checkMatch(){
+    const [c1, c2] = flippedCards;
+
+    if(c1.dataset.icon === c2.dataset.icon){
+
+        scores[playerTurn]++;
+        matchedPairs++;
+
+        Swal.fire({
+            title: '💖 ¡Match!',
+            text: `${playerNames[playerTurn]} encontró un par`,
+            background: '#ffe4f2'
+        });
+
+    } else {
+        c1.classList.remove("flipped");
+        c2.classList.remove("flipped");
+        c1.textContent = "";
+        c2.textContent = "";
+
+        if(mode === 2){
+            playerTurn = playerTurn === 1 ? 2 : 1;
+        }
+    }
+
+    flippedCards = [];
+    updateScore();
+
+    if(matchedPairs === levels[level].pairs){
+        let winner = playerNames[1];
+
+        if(mode === 2){
+            if(scores[2] > scores[1]) winner = playerNames[2];
+            else if(scores[1] === scores[2]) winner = "Empate";
+        }
+
+        Swal.fire({
+            title: '💅 Fin del juego',
+            text: mode === 1 ? '¡Terminaste!' : `Ganador: ${winner}`,
+            background: '#ffe4f2'
+        });
+    }
+}
+
+// SCORE
+function updateScore(){
+    const el = document.getElementById("scoreBoard");
+
+    if(mode === 1){
+        el.innerHTML = `Puntos: ${scores[1]}`;
+    } else {
+        el.innerHTML = `${playerNames[1]}: ${scores[1]} | ${playerNames[2]}: ${scores[2]}<br>Turno: ${playerNames[playerTurn]}`;
+    }
+
+    localStorage.setItem("data", JSON.stringify({
+        mode, level, playerNames, scores
+    }));
+}
+
+// REINICIAR
+document.getElementById("restartBtn").onclick = setupGame;
+
+// INICIO
+setupGame();
+</script>
+
+</body>
+</html>
